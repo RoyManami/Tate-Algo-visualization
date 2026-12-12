@@ -6,6 +6,9 @@
 <title>Tate's Algorithm — special fibres of minimal regular models</title>
 <meta name="description" content="Step through Tate's algorithm for an elliptic curve over Q at a prime p: Kodaira–Néron type, conductor exponent, Tamagawa number, and the blow-ups producing the special fibre of the minimal proper regular model.">
 <link rel="stylesheet" href="css/style.css">
+<script>/* set the theme before first paint (no flash) */
+try { var t = localStorage.getItem('tate-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -18,6 +21,7 @@
     <button data-page="table">Kodaira–Néron table</button>
     <button data-page="about">About</button>
   </nav>
+  <button id="theme" class="theme-toggle" type="button" title="Switch to night mode" aria-label="Switch to night mode">☾</button>
 </header>
 
 <!-- ======================= APP ======================= -->
@@ -59,6 +63,7 @@
       <div id="summary" class="summary"></div>
       <button id="open-local" class="ghost">Local data…</button>
       <div id="conductor" class="conductor"></div>
+      <div id="lmfdb" class="lmfdb" hidden></div>
     </div>
     <div id="error" class="error" hidden></div>
     <div id="warning" class="warning" hidden></div>
@@ -83,6 +88,8 @@
         <button id="last" title="Final configuration">⏭</button>
         <button id="play" class="play" title="Play (space)">▶ Play</button>
         <input id="scrub" class="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="Slide through the steps">
+        <button id="record" class="record" title="Record the blow-up animation as a video">● Record</button>
+        <a id="download" class="download" hidden>⬇ Download</a>
       </div>
     </section>
 
@@ -106,7 +113,7 @@
   <p>Click a row to load an example of that type in the app. The values of v(Δ) assume p ≥ 5; f = 2 for every additive type when p ≥ 5. For p = 2, 3 use Tate's algorithm. In the pictures every component is a smooth rational curve except for I₀ (genus 1), I₁ (nodal cubic) and II (cuspidal cubic); numbers are multiplicities.</p>
   <div class="table-wrap card">
     <table id="gallery" class="gallery">
-      <thead><tr><th>Kodaira</th><th>Néron</th><th>m</th><th>Special fibre</th><th>Φ(<span class="Fp bar">F</span><sub>p</sub>)</th><th>v(Δ)</th><th>f</th><th>j</th></tr></thead>
+      <thead><tr><th>Kodaira</th><th>Néron</th><th>m</th><th>Special fibre</th><th>Φ(<span class="fpw"><span class="Fp bar">F</span><sub><i>p</i></sub></span>)</th><th>v(Δ)</th><th>f</th><th>j</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -117,12 +124,15 @@
   <h2>About</h2>
   <p class="lead">This app is designed to help people understand Tate's algorithm visually.</p>
   <p>Given a Weierstrass equation over ℚ and a prime <i>p</i>, the app runs Tate's algorithm over ℤ<sub>p</sub> in exact (BigInt) arithmetic. It records every test, valuation and change of coordinates, and returns the Kodaira symbol, the conductor exponent <i>f<sub>p</sub></i>, the Tamagawa number <i>c<sub>p</sub></i> = [E(ℚ<sub>p</sub>) : E<sub>0</sub>(ℚ<sub>p</sub>)] and a minimal model at <i>p</i>.</p>
-  <p>The pictures follow the proof of Algorithm 9.4 in Silverman, <i>Advanced Topics in the Arithmetic of Elliptic Curves</i>, Ch. IV §8–9. Start with the Weierstrass model and blow up the singular point (red dot) or the singular curve (red glow), one stage at a time, until the model is regular. The intermediate pictures are <b>schematic</b>: they show which components appear, their multiplicities and how they meet, not explicit chart equations. Components that are not defined over <span class="Fp">F</span><sub>p</sub> are drawn dashed and coloured by Frobenius orbit. Their number is what makes <i>c<sub>p</sub></i> smaller than the order of the geometric component group.</p>
+  <p>The pictures follow the proof of Algorithm 9.4 in Silverman, <i>Advanced Topics in the Arithmetic of Elliptic Curves</i>, Ch. IV §8–9. Start with the Weierstrass model and blow up the singular point (red dot) or the singular curve (red glow), one stage at a time, until the model is regular. The intermediate pictures are <b>schematic</b>: they show which components appear, their multiplicities and how they meet, not explicit chart equations. Components that are not defined over <span class="fpw"><span class="Fp">F</span><sub><i>p</i></sub></span> are drawn dashed and coloured by Frobenius orbit. Their number is what makes <i>c<sub>p</sub></i> smaller than the order of the geometric component group.</p>
   <h3>How to use it</h3>
   <ul>
     <li>Enter the coefficients a₁, a₂, a₃, a₄, a₆ (integers or fractions), or choose an example, then enter a prime and press <b>Run</b>.</li>
     <li>To see type I<sub>n</sub> or I<sub>n</sub>* for a particular n, enter n and press the I<sub>n</sub> or I<sub>n</sub>* button. The examples are y² + xy = x³ + 5ⁿ and its quadratic twist by 5, at p = 5. The box accepts n from 0 to 100 (n ≥ 1 for I<sub>n</sub>). The pictures are easiest to read for n ≤ 30; beyond that the fibre has so many components that the picture becomes crowded, and the page shows a warning.</li>
     <li>Step through the algorithm with ◀ ▶ (or the arrow keys), drag the slider, or press <b>Play</b> to run it automatically. The picture and the trace move together.</li>
+      <li><b>● Record</b> plays the blow-ups from the first step and records them as a video (with the current step written on each frame); it stops by itself at the final configuration, or press <b>■ Stop</b>. Then <b>⬇ Download</b> saves the video (WebM, or MP4 in Safari).</li>
+      <li>When the curve has conductor N ≤ 500,000 the result box links to its page in the <a href="https://www.lmfdb.org/EllipticCurve/Q/" target="_blank" rel="noopener">LMFDB</a>, which contains every elliptic curve over ℚ of conductor up to 500,000. For larger conductors the link is a lookup, and the curve may not be in the database.</li>
+      <li>The ☾ / ☀ button at the top right switches between day and night mode.</li>
     <li>Click a bad prime to run the algorithm there and see the local data. The URL records the curve, prime and step, so you can share a link to any step.</li>
   </ul>
   <h3>Credits</h3>

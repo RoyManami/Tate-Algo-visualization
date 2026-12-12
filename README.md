@@ -11,6 +11,9 @@ A self-contained web page (plain HTML/CSS/JavaScript, WebGL rendering, no depend
 - **2D view:** a Figure 4.4-style picture of the special fibre, animated through the blow-up stages. Singular points of the model pulse red, and singular curves glow. Components carry their multiplicities. Components not defined over 𝔽<sub>p</sub> are dashed and coloured by Frobenius orbit. Hover over a component for details.
 - **Examples:** one curve for each type, in the order I₀, I₁, I₂, II, III, IV, I₀*, I₁*, I₂*, IV*, III*, II*, plus a non-minimal equation. A box for n with I<sub>n</sub> and I<sub>n</sub>* buttons loads y² + xy = x³ + 5ⁿ (type I<sub>n</sub> at p = 5) or its quadratic twist by 5 (type I<sub>n</sub>*), for 0 ≤ n ≤ 100. The pictures are clearest for n ≤ 30; above that the page shows a warning, because the fibre has so many components that the picture gets crowded.
 - **Navigation:** ◀ ▶ buttons, arrow keys, a slider to scrub through the steps, and Play.
+- **Video:** ● Record plays the blow-ups from the first step and records them (with the current step captioned on each frame); ⬇ Download saves the video (WebM, or MP4 in Safari).
+- **LMFDB link:** for conductor N ≤ 500,000 (where the LMFDB is complete) the result links to the curve's LMFDB page; for larger N it offers a lookup, noting the curve may not be there.
+- **Day / night mode:** the ☾ / ☀ button at the top right; the choice is remembered.
 - **Pages:** tabs in the top bar for the App, the Kodaira–Néron table (Figure 4.4 with Table 4.1; click a row to load an example) and About.
 - **Shareable links:** the URL hash stores the curve, the prime, and the step, e.g. `index.html#a=0,0,0,0,3125&p=5&s=11`. Add `&ld=1` to open the local-data pop-up, or `&page=table` / `&page=about` to open those pages.
 
@@ -52,4 +55,4 @@ Push the folder to a repository, then go to **Settings → Pages** and deploy fr
 
 ## Credits
 
-Built by [Joe Silverman](https://www.math.brown.edu/johsilve/) (Brown University) and Manami Roy (Lafayette College) at ICERM, during the Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (December 11–13, 2026).
+Built by [Joe Silverman](https://www.math.brown.edu/johsilve/) (Brown University) and [Manami Roy](https://manamiroy.github.io/) (Lafayette College) at ICERM, during the Hot Topics workshop *AI-assisted coding for Mathematical Exploration* (December 11–13, 2026).

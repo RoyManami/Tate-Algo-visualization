@@ -39,7 +39,7 @@
   class View2D {
     constructor(canvas, overlay, opts = {}) {
       this.canvas = canvas; this.overlay = overlay; this.opts = opts;
-      const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: true, alpha: true });
+      const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: true, alpha: true, preserveDrawingBuffer: true });
       if (!gl) throw new Error('WebGL is not available in this browser.');
       this.gl = gl;
       this.prog = program(gl, VS, FS);
@@ -76,7 +76,7 @@
       const gl = this.gl, dpr = this.dpr;
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (!sample) return;
+      if (!sample) { this.items = []; return; }
       const X = this.fit(sample.bbox);
       const V = [];
       const pulse = 0.5 + 0.5 * Math.sin(time / 260);
@@ -94,7 +94,8 @@
         const w = (width(c.mult) + (hl ? 2.2 : 0)) * dpr;
         if (hl) stroke(V, pts, w + 7 * dpr, [c.color[0], c.color[1], c.color[2], 0.18 * c.alpha], false);
         // white casing so crossings read clearly
-        stroke(V, pts, w + 3.2 * dpr, [0.985, 0.98, 0.97, 0.95 * c.alpha], false);
+        const K = this.casing || [0.985, 0.98, 0.97];
+        stroke(V, pts, w + 3.2 * dpr, [K[0], K[1], K[2], 0.95 * c.alpha], false);
         stroke(V, pts, w, [c.color[0], c.color[1], c.color[2], c.alpha], c.dashed);
       }
       for (const m of sample.marks) {
@@ -135,6 +136,7 @@
       for (const m of sample.marks) if (m.label && m.alpha > 0.2) {
         const p = X(m.pos); items.push({ cls: 'marklab', text: m.label, x: p[0] + 12 * this.dpr, y: p[1] - 12 * this.dpr, alpha: m.alpha });
       }
+      this.items = items;
       while (this.labels.length < items.length) { const d = document.createElement('div'); this.overlay.appendChild(d); this.labels.push(d); }
       this.labels.forEach((d, i) => {
         const it = items[i];
