@@ -37,7 +37,9 @@ try { var t = localStorage.getItem('tate-theme') || (matchMedia('(prefers-color-
         <label>a₄<input id="a4" autocomplete="off" spellcheck="false"></label>
         <label>a₆<input id="a6" autocomplete="off" spellcheck="false"></label>
       </div>
-      <div id="eqn" class="eqn"></div>
+      <textarea id="eqn" class="eqn" rows="1" spellcheck="false" autocomplete="off" aria-label="Weierstrass equation in x and y" title="Type an equation in x and y, e.g. y^2 + xy = x^3 - x + 1 or y^2 = x(x-1)(x+5); press Enter to run" placeholder="type an equation, e.g. y^2 + xy = x^3 - x + 1"></textarea>
+      <div id="eqn-msg" class="eqn-msg" hidden></div>
+      <div class="hint eqn-hint">✎ Edit the equation in <i>x</i>, <i>y</i> directly (e.g. <code>y^2 = x(x-1)(x+5)</code>), or the coefficients above; Enter runs.</div>
     </div>
     <div class="ctl ctl-more">
       <div class="ctl-label">Examples</div>
@@ -131,6 +133,7 @@ try { var t = localStorage.getItem('tate-theme') || (matchMedia('(prefers-color-
     <li>To see type I<sub>n</sub> or I<sub>n</sub>* for a particular n, enter n and press the I<sub>n</sub> or I<sub>n</sub>* button. The examples are y² + xy = x³ + 5ⁿ and its quadratic twist by 5, at p = 5. The box accepts n from 0 to 100 (n ≥ 1 for I<sub>n</sub>). The pictures are easiest to read for n ≤ 30; beyond that the fibre has so many components that the picture becomes crowded, and the page shows a warning.</li>
     <li>Step through the algorithm with ◀ ▶ (or the arrow keys), drag the slider, or press <b>Play</b> to run it automatically. The picture and the trace move together.</li>
       <li><b>● Record</b> plays the blow-ups from the first step and records them as a video (with the current step written on each frame); it stops by itself at the final configuration, or press <b>■ Stop</b>. Then <b>⬇ Download</b> saves the video (WebM, or MP4 in Safari).</li>
+      <li>You can also type the equation itself in the box below a₁…a₆, in x and y: e.g. <code>y^2 + xy = x^3 - x + 1</code>, <code>y² + y = x³ − x</code> or <code>y^2 = x(x-1)(x+5)</code>. Products, powers, parentheses and fractions are expanded; the result must have the shape y² + a₁xy + a₃y = x³ + a₂x² + a₄x + a₆. The coefficient boxes update as you type; press Enter to run.</li>
       <li>When the curve has conductor N ≤ 500,000 the result box links to its page in the <a href="https://www.lmfdb.org/EllipticCurve/Q/" target="_blank" rel="noopener">LMFDB</a>, which contains every elliptic curve over ℚ of conductor up to 500,000. For larger conductors the link is a lookup, and the curve may not be in the database.</li>
       <li>The ☾ / ☀ button at the top right switches between day and night mode.</li>
     <li>Click a bad prime to run the algorithm there and see the local data. The URL records the curve, prime and step, so you can share a link to any step.</li>
@@ -156,6 +159,7 @@ try { var t = localStorage.getItem('tate-theme') || (matchMedia('(prefers-color-
 
 <script src="js/arith.js"></script>
 <script src="js/tate.js"></script>
+<script src="js/eqparse.js"></script>
 <script src="js/fibers.js"></script>
 <script src="js/morph.js"></script>
 <script src="js/gl2d.js"></script>

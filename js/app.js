@@ -58,12 +58,13 @@
 
   /* ---------- formatting ---------- */
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  function ratEqn(q) {
+  function ratEqn(q, full = false) {
+    const nb = full ? (x) => x.toString() : big;
     // q: rationals {n,d}; build y^2 + a1 xy + a3 y = x^3 + a2 x^2 + a4 x + a6
     const term = (c, mon, first) => {
       if (c.n === 0n) return '';
       const neg = c.n < 0n, nabs = neg ? -c.n : c.n;
-      const num = c.d === 1n ? (nabs === 1n && mon ? '' : big(nabs)) : `${big(nabs)}/${big(c.d)}`;
+      const num = c.d === 1n ? (nabs === 1n && mon ? '' : nb(nabs)) : `${nb(nabs)}/${nb(c.d)}`;
       const body = c.d === 1n ? num + mon : `(${num})${mon}`;
       return (first ? (neg ? '−' : '') : (neg ? ' − ' : ' + ')) + body;
     };
@@ -81,7 +82,25 @@
   }
   function setCurve(arr) { fields.forEach((f, i) => { f.value = String(arr[i]); }); updatePreview(); }
   function updatePreview() {
-    try { $('#eqn').textContent = ratEqn(readCurve()); $('#eqn').classList.remove('bad'); } catch (e) { $('#eqn').textContent = e.message; $('#eqn').classList.add('bad'); }
+    const box = $('#eqn');
+    try {
+      const q = readCurve();
+      if (document.activeElement !== box) box.value = ratEqn(q, true);
+      eqnMsg('');
+    } catch (e) { eqnMsg(e.message); }
+    fitEqn();
+  }
+  function eqnMsg(m) { const el = $('#eqn-msg'); el.textContent = m; el.hidden = !m; $('#eqn').classList.toggle('bad', !!m); }
+  function fitEqn() { const b = $('#eqn'); b.style.height = 'auto'; b.style.height = (b.scrollHeight + 2) + 'px'; }
+  /** The user typed in the equation box: read it and fill a1..a6. Returns true if it parsed. */
+  function eqnTyped() {
+    fitEqn();
+    let q;
+    try { q = window.TateEq.parseWeierstrass($('#eqn').value); } catch (e) { eqnMsg(e.message); return false; }
+    fields.forEach((f, i) => { f.value = A.ratToString(q[i]); });
+    $('#preset').value = '';
+    eqnMsg('');
+    return true;
   }
 
   function buildPresetMenu() {
@@ -490,7 +509,7 @@
       c.font = `600 ${15 * dpr}px "Iowan Old Style", Palatino, Georgia, serif`;
       c.fillText(`[${st.idx + 1}/${st.frames.length}]  ${plain(e.title)}`.slice(0, 110), 14 * dpr, 12 * dpr);
       c.font = `${12.5 * dpr}px system-ui, sans-serif`; c.globalAlpha = 0.7;
-      c.fillText(`${plain($('#eqn').innerHTML).slice(0, 120)}   at p = ${r.p}`, 14 * dpr, 34 * dpr);
+      c.fillText(`${(() => { try { return ratEqn(readCurve()); } catch (e) { return ''; } })().slice(0, 120)}   at p = ${r.p}`, 14 * dpr, 34 * dpr);
       c.globalAlpha = 1;
     }
   }
@@ -502,6 +521,11 @@
     buildPresetMenu();
     fields.forEach((f) => { f.addEventListener('input', () => { updatePreview(); $('#preset').value = ''; }); f.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); }); });
     $('#prime').addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+    const eqBox = $('#eqn');
+    eqBox.addEventListener('input', eqnTyped);
+    eqBox.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (eqnTyped()) { run(); eqBox.blur(); } } });
+    eqBox.addEventListener('blur', () => { if (!eqBox.classList.contains('bad')) updatePreview(); });
+    window.addEventListener('resize', fitEqn);
     $('#paste').addEventListener('keydown', (e) => { if (e.key === 'Enter') applyPaste(); });
     $('#paste').addEventListener('paste', () => setTimeout(applyPaste, 0));
     $('#run').addEventListener('click', () => run());

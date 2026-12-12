@@ -138,10 +138,38 @@ for (let i = 0; i < 200; i++) {
 }
 
 log('type coverage:', JSON.stringify(typeCounts));
-log(`${passes} passed, ${fails} failed`);
-if (typeof process !== 'undefined') process.exit(fails ? 1 : 0);
 // isqrt on large numbers
 for (const k of [5, 40, 140, 400]) {
   const r = 7n ** BigInt(k) + 12345n, n = r * r + 17n;
-  if (A.isqrt(n) !== r || A.isqrt(r * r) !== r) log('FAIL: isqrt', k);
+  check(A.isqrt(n) === r && A.isqrt(r * r) === r, 'isqrt ' + k);
 }
+
+// ---- typed equations (eqparse.js) ----
+{
+  const E = typeof require === 'function' ? require('../js/eqparse.js') : globalThis.TateEq;
+  const S = (q) => (q.d === 1n ? String(q.n) : q.n + '/' + q.d);
+  const OK = [
+    ['y^2 + y = x^3 - x^2 - 10x - 20', '0,-1,1,-10,-20'],
+    ['y² + y = x³ − x² − 10x − 20', '0,-1,1,-10,-20'],
+    ['y^2+xy+y=x^3-x^2', '1,-1,1,0,0'],
+    ['y^2 = x(x-1)(x+1)', '0,0,0,-1,0'],
+    ['y^2 = x^3 + 1/4 x - 3/2', '0,0,0,1/4,-3/2'],
+    ['y^2 = x^3 + (1/4)x + 5^3', '0,0,0,1/4,125'],
+    ['2y^2 = 2x^3 + 6', '0,0,0,0,3'],
+    ['y^2 + y - x^3 + x = 0', '0,0,1,-1,0'],
+    ['x^3 + 17 = y^2', '0,0,0,0,17'],
+    ['Y**2 + X*Y = X**3 + 1', '1,0,0,0,1'],
+    ['y^2 = (x - 1)^3 + 2', '0,-3,0,3,1'],
+    ['y^2 + xy = x^3 + 30517578125', '1,0,0,0,30517578125'],
+    ['(y + x/2)^2 = x^3 + x^2/4 + 1', '1,0,0,0,1'],
+  ];
+  for (const [s, want] of OK) {
+    let got; try { got = E.parseWeierstrass(s).map(S).join(','); } catch (e) { got = 'ERR ' + e.message; }
+    check(got === want, `parse "${s}" -> ${got}, want ${want}`);
+  }
+  const BAD = ['y^2 = x^2 + 1', 'x^3 = 1', 'y^2 = 2x^3 + 1', 'y^3 = x^3', 'y^2 = x^3 + x^2y', 'y^2 + x^3 + 1', 'y^2 = x^3 +', 'y^2 = x^3 / x', 'y^2 = x^3 + 1 = 2', 'y^2 = x^3 + z', 'y^2 = (x^3 + 1'];
+  for (const s of BAD) { let threw = false; try { E.parseWeierstrass(s); } catch (e) { threw = true; } check(threw, `parse "${s}" should fail`); }
+}
+
+log(`${passes} passed, ${fails} failed`);
+if (typeof process !== 'undefined') process.exit(fails ? 1 : 0);
