@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tate's Algorithm — special fibres of minimal regular models</title>
+<meta name="description" content="Step through Tate's algorithm for an elliptic curve over Q at a prime p: Kodaira–Néron type, conductor exponent, Tamagawa number, and the blow-ups producing the special fibre of the minimal proper regular model.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" id="home">
+    <h1>Tate's Algorithm</h1>
+    <span class="tagline">special fibres of minimal proper regular models of elliptic curves</span>
+  </a>
+  <nav class="navtabs" aria-label="Pages">
+    <button data-page="app" aria-current="page">App</button>
+    <button data-page="table">Kodaira–Néron table</button>
+    <button data-page="about">About</button>
+  </nav>
+</header>
+
+<!-- ======================= APP ======================= -->
+<main id="page-app" class="page-app">
+  <!-- controls: curve & prime -->
+  <section class="card controls" aria-label="Choose a curve and a prime">
+    <div class="ctl ctl-curve">
+      <div class="ctl-label">Elliptic curve over ℚ <span class="eqn-form">y² + a₁xy + a₃y = x³ + a₂x² + a₄x + a₆</span></div>
+      <div class="coeffs">
+        <label>a₁<input id="a1" autocomplete="off" spellcheck="false"></label>
+        <label>a₂<input id="a2" autocomplete="off" spellcheck="false"></label>
+        <label>a₃<input id="a3" autocomplete="off" spellcheck="false"></label>
+        <label>a₄<input id="a4" autocomplete="off" spellcheck="false"></label>
+        <label>a₆<input id="a6" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div id="eqn" class="eqn"></div>
+    </div>
+    <div class="ctl ctl-more">
+      <div class="ctl-label">Examples</div>
+      <select id="preset" aria-label="Examples"></select>
+      <div class="nrow">
+        <label class="p-label n-label"><i>n</i> =<input id="nval" type="number" min="0" max="100" value="3" inputmode="numeric" title="0 ≤ n ≤ 100 (pictures are clearest for n ≤ 30)"></label>
+        <button id="btn-In" class="ghost" title="Load an example of type Iₙ">I<sub>n</sub></button>
+        <button id="btn-Ins" class="ghost" title="Load an example of type Iₙ*">I<sub>n</sub>*</button>
+      </div>
+      <input id="paste" class="paste" placeholder="or paste [a1,a2,a3,a4,a6] + Enter" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="ctl ctl-prime">
+      <div class="ctl-label">Prime</div>
+      <div class="prime-row">
+        <label class="p-label"><i>p</i> =<input id="prime" inputmode="numeric" autocomplete="off"></label>
+        <button id="run" class="primary">Run</button>
+      </div>
+      <div class="sub-h">Bad primes <span class="muted">(click for local data)</span></div>
+      <div id="badprimes" class="chips"></div>
+    </div>
+    <div class="ctl ctl-result">
+      <div class="ctl-label">Result at <i>p</i></div>
+      <div id="summary" class="summary"></div>
+      <button id="open-local" class="ghost">Local data…</button>
+      <div id="conductor" class="conductor"></div>
+    </div>
+    <div id="error" class="error" hidden></div>
+    <div id="warning" class="warning" hidden></div>
+  </section>
+
+  <!-- picture | detailed steps -->
+  <div class="duo">
+    <section class="card viz">
+      <div class="viz-head">
+        <h2 class="viz-title">Special fibre</h2>
+        <div id="legend" class="legend"></div>
+      </div>
+      <div id="stage" class="stage">
+        <canvas id="c2d"></canvas><div id="o2d" class="overlay"></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
+      <div class="vcontrols">
+        <button id="first" title="First step">⏮</button>
+        <button id="prev" title="Previous step (←)">◀</button>
+        <span id="stepno" class="stepno">–</span>
+        <button id="next" title="Next step (→)">▶</button>
+        <button id="last" title="Final configuration">⏭</button>
+        <button id="play" class="play" title="Play (space)">▶ Play</button>
+        <input id="scrub" class="scrub" type="range" min="0" max="0" value="0" step="1" aria-label="Slide through the steps">
+      </div>
+    </section>
+
+    <section class="card trace-card">
+      <div class="trace-head">
+        <h2>Algorithm trace</h2>
+        <button id="show-all" class="ghost small" title="Reveal every step at once">Show all steps</button>
+      </div>
+      <p class="hint">Silverman's Algorithm 9.4, step by step. Earlier steps stay visible; click any step to return to it. ⊙ marks a blow-up, ★ the result.</p>
+      <ol id="trace" class="trace"></ol>
+    </section>
+  </div>
+
+  <footer class="credit">Built by <a href="https://www.math.brown.edu/johsilve/">Joe Silverman</a> (Brown University) and <a href="https://math.lafayette.edu/people/manami-roy/">Manami Roy</a> (Lafayette College) at <a href="https://icerm.brown.edu/">ICERM</a>, during the Hot Topics workshop <a href="https://icerm.brown.edu/program/hot_topics_workshop/htw-26-aia"><i>AI-assisted coding for Mathematical Exploration</i></a> (December 11–13, 2026).</footer>
+</main>
+
+<!-- ======================= TABLE ======================= -->
+<main id="page-table" class="page" hidden>
+  <h2>The Kodaira–Néron classification</h2>
+  <p class="lead">After Silverman, <i>Advanced Topics</i>, Figure 4.4 and Table 4.1.</p>
+  <p>Click a row to load an example of that type in the app. The values of v(Δ) assume p ≥ 5; f = 2 for every additive type when p ≥ 5. For p = 2, 3 use Tate's algorithm. In the pictures every component is a smooth rational curve except for I₀ (genus 1), I₁ (nodal cubic) and II (cuspidal cubic); numbers are multiplicities.</p>
+  <div class="table-wrap card">
+    <table id="gallery" class="gallery">
+      <thead><tr><th>Kodaira</th><th>Néron</th><th>m</th><th>Special fibre</th><th>Φ(<span class="Fp bar">F</span><sub>p</sub>)</th><th>v(Δ)</th><th>f</th><th>j</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ======================= ABOUT ======================= -->
+<main id="page-about" class="page" hidden>
+  <h2>About</h2>
+  <p class="lead">This app is designed to help people understand Tate's algorithm visually.</p>
+  <p>Given a Weierstrass equation over ℚ and a prime <i>p</i>, the app runs Tate's algorithm over ℤ<sub>p</sub> in exact (BigInt) arithmetic. It records every test, valuation and change of coordinates, and returns the Kodaira symbol, the conductor exponent <i>f<sub>p</sub></i>, the Tamagawa number <i>c<sub>p</sub></i> = [E(ℚ<sub>p</sub>) : E<sub>0</sub>(ℚ<sub>p</sub>)] and a minimal model at <i>p</i>.</p>
+  <p>The pictures follow the proof of Algorithm 9.4 in Silverman, <i>Advanced Topics in the Arithmetic of Elliptic Curves</i>, Ch. IV §8–9. Start with the Weierstrass model and blow up the singular point (red dot) or the singular curve (red glow), one stage at a time, until the model is regular. The intermediate pictures are <b>schematic</b>: they show which components appear, their multiplicities and how they meet, not explicit chart equations. Components that are not defined over <span class="Fp">F</span><sub>p</sub> are drawn dashed and coloured by Frobenius orbit. Their number is what makes <i>c<sub>p</sub></i> smaller than the order of the geometric component group.</p>
+  <h3>How to use it</h3>
+  <ul>
+    <li>Enter the coefficients a₁, a₂, a₃, a₄, a₆ (integers or fractions), or choose an example, then enter a prime and press <b>Run</b>.</li>
+    <li>To see type I<sub>n</sub> or I<sub>n</sub>* for a particular n, enter n and press the I<sub>n</sub> or I<sub>n</sub>* button. The examples are y² + xy = x³ + 5ⁿ and its quadratic twist by 5, at p = 5. The box accepts n from 0 to 100 (n ≥ 1 for I<sub>n</sub>). The pictures are easiest to read for n ≤ 30; beyond that the fibre has so many components that the picture becomes crowded, and the page shows a warning.</li>
+    <li>Step through the algorithm with ◀ ▶ (or the arrow keys), drag the slider, or press <b>Play</b> to run it automatically. The picture and the trace move together.</li>
+    <li>Click a bad prime to run the algorithm there and see the local data. The URL records the curve, prime and step, so you can share a link to any step.</li>
+  </ul>
+  <h3>Credits</h3>
+  <p>Built by <a href="https://www.math.brown.edu/johsilve/">Joe Silverman</a> (Brown University) and <a href="https://math.lafayette.edu/people/manami-roy/">Manami Roy</a> (Lafayette College) at <a href="https://icerm.brown.edu/">ICERM</a>, during the Hot Topics workshop <a href="https://icerm.brown.edu/program/hot_topics_workshop/htw-26-aia"><i>AI-assisted coding for Mathematical Exploration</i></a> (December 11–13, 2026).</p>
+  <p>References: J. Tate, <i>Algorithm for determining the type of a singular fiber in an elliptic pencil</i>, in Modular Functions of One Variable IV, LNM 476 (1975); J. H. Silverman, <i>Advanced Topics in the Arithmetic of Elliptic Curves</i>, GTM 151, Chapter IV.</p>
+  <p>Everything runs locally in your browser: plain HTML/CSS/JavaScript with WebGL rendering and no external libraries.</p>
+</main>
+
+<!-- ======================= LOCAL DATA POP-UP ======================= -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="ld-title">
+    <div class="modal-head">
+      <h2 id="ld-title">Local data</h2>
+      <button id="modal-close" class="ghost" aria-label="Close">✕</button>
+    </div>
+    <div id="localdata" class="localdata"></div>
+    <div id="globaldata" class="globaldata"></div>
+    <div class="modal-foot"><button id="modal-steps" class="ghost">Show the blow-up steps</button></div>
+  </div>
+</div>
+
+<script src="js/arith.js"></script>
+<script src="js/tate.js"></script>
+<script src="js/fibers.js"></script>
+<script src="js/morph.js"></script>
+<script src="js/gl2d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
