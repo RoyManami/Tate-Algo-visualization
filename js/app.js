@@ -124,7 +124,7 @@
   function renderLmfdb(rats, N) {
     const el = $('#lmfdb');
     let ints;
-    try { ints = T.integralModel(rats).ints; } catch (e) { el.hidden = true; return; }
+    try { ints = T.integralModel(rats).ints; } catch (e) { el.hidden = true; $('#ld-lmfdb').hidden = true; return; }
     const url = 'https://www.lmfdb.org/EllipticCurve/Q/?jump=' + encodeURIComponent('[' + ints.join(',') + ']');
     if (N !== null && N <= LMFDB_COMPLETE_TO) {
       el.innerHTML = `<a href="${url}" target="_blank" rel="noopener">View this curve in the LMFDB ↗</a>`;
@@ -133,12 +133,13 @@
         + `<span class="muted"> The LMFDB has every curve with N ≤ 500,000; ${N === null ? 'the conductor here is not known' : 'this conductor is larger'}, so the curve may not be there.</span>`;
     }
     el.hidden = false;
+    const ld = $('#ld-lmfdb'); ld.innerHTML = el.innerHTML; ld.hidden = false;
   }
 
   function renderBadPrimes(rats, curP) {
     const box = $('#badprimes');
     let info;
-    $('#lmfdb').hidden = true;
+    $('#lmfdb').hidden = true; $('#ld-lmfdb').hidden = true;
     try { info = badPrimes(rats); } catch (e) { box.innerHTML = ''; return null; }
     box.innerHTML = '';
     if (info.disc === 0n) return info;
